@@ -1,5 +1,9 @@
 opencv-python
-mediapipe
-mido
-python-rtmidi
 numpy
+sounddevice
+soundfile
+
+# Opcionales (solo si usas hand_tracking.py o la salida a Ableton):
+# mediapipe
+# mido
+# python-rtmidi

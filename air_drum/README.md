@@ -1,34 +1,63 @@
-# Air Drum → Ableton
+# Air Drum (versión 100% software, sin sensores)
 
-Batería virtual: detecta golpes de manos frente a una webcam (visión computacional)
-y dispara notas en un Drum Rack de Ableton Live vía MIDI. No reproduce audio en
-Python — así se evita la latencia de audio de Python/navegador y el sonido lo
-genera el motor de Ableton con el buffer ya afinado en la interfaz de audio.
+Batería virtual: detecta golpes frente a una webcam y reproduce el sonido
+directo en Python, con la menor latencia posible. Sin electrónica, sin
+soldar — solo cámara + software.
+
+## Por qué esta arquitectura
+
+Un pipeline de cámara + red neuronal (MediaPipe/CNN) tiene un piso de
+latencia de ~100-150ms (tiempo de captura + inferencia), que para "sentir"
+el golpe es notorio. La alternativa más rápida sin hardware extra es
+**tracking por color (blob tracking) con OpenCV puro**: sin inferencia de
+red neuronal, solo thresholding + contornos, corre a >100 FPS sin esfuerzo.
+
+Y para el audio: en vez de pasar por Ableton (que agrega una capa extra de
+MIDI + motor de audio externo), el sonido se reproduce directo en Python
+con un buffer chico. Ableton queda como salida MIDI **opcional**, para
+cuando quieras grabar la performance con tus propios samples/efectos y la
+latencia extra no importe.
 
 ## Arquitectura
 
-1. **Captura** (`capture.py`) — loop de cámara con OpenCV.
-2. **Tracking** (`hand_tracking.py`) — wrapper de MediaPipe Hands/Pose.
-3. **Detección de golpe** (`hit_detector.py`) — velocidad vertical de la muñeca,
-   cruce descendente→ascendente = golpe, con debounce y cálculo de velocity.
+1. **Captura** (`capture.py`) — loop de cámara con OpenCV, overlay de zonas
+   y feedback visual de golpes (para calibrar a ojo).
+2. **Tracking por color** (`blob_tracker.py`) — detecta la posición de 1-2
+   marcadores de color (ej. cinta naranja/verde en la punta de los dedos,
+   opcional) vía `cv2.inRange` + contornos. Sin red neuronal.
+3. **Detección de golpe** (`hit_detector.py`) — velocidad vertical del
+   marcador, cruce descendente→ascendente = golpe, debounce, velocity.
 4. **Zonas** (`zones.py`) — rectángulos configurables (kick, snare, hi-hat,
-   crash, tom1, tom2) mapeados a notas MIDI.
-5. **Salida MIDI** (`midi_output.py`) — `mido` + `python-rtmidi` hacia un
-   puerto virtual (IAC Driver en macOS). Nada de audio generado aquí.
-6. **Config** (`config.py`) — mapeo zona→nota, umbrales de velocidad/debounce.
-7. **Orquestación** (`main.py`).
+   crash, tom1, tom2).
+5. **Audio directo** (`audio_output.py`) — `sounddevice` con buffer chico
+   (64-128 samples), reproduce el sample .wav de cada zona al instante del
+   golpe. Esta es la ruta principal de sonido.
+6. **Salida MIDI opcional** (`midi_output.py`) — `mido` + `python-rtmidi`
+   hacia un puerto virtual (IAC Driver en macOS), para alimentar un Drum
+   Rack en Ableton cuando quieras grabar/producir. No es parte del camino
+   crítico de latencia.
+7. **Config** (`config.py`) — rangos de color HSV, mapeo zona→sample/nota,
+   umbrales de velocidad/debounce.
+8. **Orquestación** (`main.py`).
 
-## Setup en Ableton
+## Modo alternativo (sin marcador de color)
 
-- Pista MIDI con un Drum Rack cargado.
-- Input de esa pista escuchando el bus IAC Driver.
-- Notas del Drum Rack coincidiendo con las de `config.py`.
+Si no quieres usar cinta/marcador de color, `hand_tracking.py` deja el
+wrapper de MediaPipe Hands como alternativa — tracking de mano desnuda,
+más cómodo pero con más latencia (~100-150ms en vez de ~30-80ms).
+
+## Setup
+
+- Marcador de color (opcional): cinta o guante de un color bien saturado
+  (naranja fosforescente, verde lima) en la punta de 1-2 dedos.
+- Samples: un .wav corto por zona en `air_drum/samples/`.
+- (Opcional) Ableton: pista MIDI con Drum Rack, input escuchando IAC Driver.
 
 ## Dependencias
 
-Ver `requirements.txt`. En macOS, habilitar el puerto IAC Driver en
-Audio MIDI Setup antes de correr `main.py`.
+Ver `requirements.txt`. `mediapipe` y `mido`/`python-rtmidi` son opcionales
+(solo si usas el modo alternativo o la salida a Ableton).
 
 ## Estado
 
-Scaffold inicial — módulos por implementar. Ver TODOs en cada archivo.
+Scaffold — módulos por implementar. Ver TODOs en cada archivo.

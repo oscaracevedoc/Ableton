@@ -1,5 +1,8 @@
-"""Salida MIDI hacia un puerto virtual (IAC Driver) para que Ableton reciba
-las notas de golpe. No reproduce audio aquí: solo manda Note On/Off.
+"""SALIDA OPCIONAL (no es la ruta principal de sonido): MIDI hacia un puerto
+virtual (IAC Driver) para que Ableton reciba las notas de golpe, por si
+quieres grabar la performance con tus samples/efectos de Ableton. Solo se
+usa si config.MIDI_OUTPUT_ENABLED es True. No reproduce audio aquí: solo
+manda Note On/Off.
 
 TODO: clase MidiOutput usando mido + python-rtmidi, abriendo
 config.MIDI_OUTPUT_PORT_NAME, con send_note_on(note, velocity) /

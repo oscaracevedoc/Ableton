@@ -1,7 +1,10 @@
-"""Punto de entrada: conecta capture -> hit_detector -> midi_output.
+"""Punto de entrada: conecta capture -> hit_detector -> audio_output
+(+ midi_output opcional).
 
-TODO: instanciar MidiOutput, ZoneManager, HitDetector, HandTracker, y
-correr el loop de capture.py pasando los eventos de golpe a midi_output.
+TODO: instanciar AudioOutput, ZoneManager, HitDetector, BlobTracker (o
+HandTracker en modo alternativo), y si config.MIDI_OUTPUT_ENABLED también
+MidiOutput; correr el loop de capture.py pasando los eventos de golpe a
+ambas salidas.
 """
 
 from air_drum import capture
