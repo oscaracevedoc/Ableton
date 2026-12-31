@@ -58,6 +58,54 @@ más cómodo pero con más latencia (~100-150ms en vez de ~30-80ms).
 Ver `requirements.txt`. `mediapipe` y `mido`/`python-rtmidi` son opcionales
 (solo si usas el modo alternativo o la salida a Ableton).
 
+## Uso
+
+Desde la raíz del repo:
+
+```bash
+python -m pip install -r air_drum/requirements.txt
+```
+
+```bash
+python -m air_drum.main --no-audio
+```
+
+```bash
+python -m air_drum.main
+```
+
+Teclas: `m` máscara HSV con sliders, `+`/`-` umbral, `,`/`.` debounce,
+`s` guardar calibración, `q` salir.
+
+### Calibrar
+
+1. **Color** (`m`): mueve los sliders hasta que solo el marcador quede blanco.
+   Primero H, luego sube S y V para quitar el fondo. Para rojo, deja
+   "H min" mayor que "H max" (el rango da la vuelta).
+2. **Umbral**: da golpes suaves y mira "ultima bajada" en pantalla. Pon el
+   umbral algo por debajo de tu golpe más suave y por encima de tus
+   movimientos normales. Golpes que no suenan: bájalo. Golpes fantasma: súbelo.
+3. **Debounce**: si un golpe suena doble, súbelo de 10 en 10; si se pierden
+   redobles en una misma zona, bájalo.
+4. `s` para guardar. Si todo suena al máximo, sube `VELOCITY_FULL_SCALE` en
+   `config.py`.
+
+El marcador debe seguir visible al rebotar: si sale del cuadro, no hay golpe.
+
+### Latencia
+
+El audio de salida suma pocos ms; lo que domina es la cámara. Más luz permite
+exposiciones cortas (más FPS, menos desenfoque). Usa audífonos con cable o los
+parlantes del equipo: Bluetooth agrega del orden de 100 ms o más.
+
+### Ableton (opcional)
+
+Activa el bus IAC en "Configuración de Audio MIDI", instala
+`mido python-rtmidi` y pon `MIDI_OUTPUT_ENABLED = True` en `config.py`.
+El audio directo sigue sonando: baja la pista de Ableton si no quieres oír doble.
+
 ## Estado
 
-Scaffold — módulos por implementar. Ver TODOs en cada archivo.
+Implementado y probado con frames sintéticos (`python -m pytest
+tests/test_air_drum.py`). Pendiente: calibración con cámara y marcador reales.
+Los samples actuales son placeholders (ver `samples/README.md`).

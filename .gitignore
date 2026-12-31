@@ -6,3 +6,7 @@ backups/
 data/
 *.egg-info/
 .pytest_cache/
+
+# calibración local del air drum
+air_drum/calibration.json
+air_drum/zones.json
